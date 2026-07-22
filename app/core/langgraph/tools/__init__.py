@@ -1,13 +1,21 @@
-"""LangGraph tools for enhanced language model capabilities.
-
-This package contains custom tools that can be used with LangGraph to extend
-the capabilities of language models. Currently includes tools for web search
-and other external integrations.
-"""
+"""Business tools available to the ticket operations LangGraph agent."""
 
 from langchain_core.tools.base import BaseTool
 
 from .ask_human import ask_human
-from .duckduckgo_search import duckduckgo_search_tool
+from .ticket_operations import (
+    check_refund_eligibility,
+    create_refund_draft,
+    get_order_status,
+    handoff_to_human,
+    search_refund_policy,
+)
 
-tools: list[BaseTool] = [duckduckgo_search_tool, ask_human]
+tools: list[BaseTool] = [
+    get_order_status,
+    search_refund_policy,
+    check_refund_eligibility,
+    create_refund_draft,
+    handoff_to_human,
+    ask_human,
+]

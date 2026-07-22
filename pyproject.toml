@@ -1,7 +1,7 @@
 [project]
-name = "langgraph-fastapi-template"
+name = "ticket-operations-agent"
 version = "0.1.0"
-description = "LangGraph FastAPI Template"
+description = "Human-approved ticket operations triage agent built with FastAPI and LangGraph"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [

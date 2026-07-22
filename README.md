@@ -1,4 +1,76 @@
-# FastAPI LangGraph Agent Template
+# Ticket Operations Agent
+
+A portfolio-oriented ticket triage agent for delivery and refund requests. It
+uses a LangGraph tool loop to verify order facts and policy before proposing an
+action. The system can create a refund **draft** only; a person must approve and
+execute every payment action in the external payment system.
+
+## Why This Is Not A Chatbot Demo
+
+- **Tool-grounded decisions:** the agent calls order status, policy, and
+  eligibility tools rather than inventing operational facts.
+- **Explicit action boundary:** `execute_refund` is deliberately not exposed as
+  an Agent tool. The only refundable output is a `pending_human_approval` draft.
+- **Safe uncertainty handling:** in-transit orders, policy exceptions, and
+  unknown order IDs are handed to Customer Operations.
+- **Stateful and service-ready:** FastAPI, JWT sessions, PostgreSQL LangGraph
+  checkpoints, rate limiting, structured logging, retries, and Docker Compose
+  are inherited from the upstream production template.
+- **Tested safety rules:** deterministic tests cover eligible drafts, rejected
+  in-transit refunds, unknown orders, and the absence of a payment tool.
+
+## Demonstration Data
+
+| Ticket | Expected behavior |
+| --- | --- |
+| `ORD-1002` reported damaged after delivery | Verify the order and policy, create a draft, mark it `pending_human_approval`. |
+| `ORD-1001` still in transit | Do not promise or issue a refund. Hand off to Customer Operations. |
+| Unknown order ID | Ask for valid evidence or hand off. |
+
+## Workflow
+
+```mermaid
+flowchart LR
+    A[Customer ticket] --> B[LangGraph agent]
+    B --> C[get_order_status]
+    C --> D[policy and eligibility tools]
+    D -->|eligible| E[create_refund_draft]
+    E --> F[Human approval in payment system]
+    D -->|uncertain or exception| G[handoff_to_human]
+```
+
+## Run Locally
+
+1. Copy `.env.example` to `.env.development` and set an OpenAI-compatible API
+   key, base URL, and model name. Never commit this file.
+2. Start PostgreSQL and the API:
+
+   ```powershell
+   docker compose --env-file .env.development up -d --build db app
+   docker compose --env-file .env.development exec -T app /app/.venv/bin/alembic upgrade head
+   ```
+
+3. Open `http://127.0.0.1:8000/docs`. Create an account, create a session, then
+   send a chat request to `/api/v1/chatbot/chat` with its session bearer token.
+
+4. Verify the implementation without calling an LLM:
+
+   ```powershell
+   uv run ruff check app/core/langgraph/tools app/core/prompts tests
+   uv run pytest -q
+   ```
+
+## Upstream Attribution
+
+This project is an adaptation of
+[wassim249/fastapi-langgraph-agent-production-ready-template](https://github.com/wassim249/fastapi-langgraph-agent-production-ready-template),
+released under the MIT License. The original `LICENSE` is retained. The ticket
+operations tools, safety workflow, prompts, tests, and model-provider
+configuration are project-specific additions.
+
+---
+
+# Upstream Template Documentation
 
 A production-ready template for building AI agent backends with FastAPI and LangGraph. Handles the hard parts — stateful conversations, long-term memory, tool calling, observability, rate limiting, auth — so you can focus on your agent logic.
 
